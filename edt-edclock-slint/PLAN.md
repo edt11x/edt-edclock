@@ -1,5 +1,12 @@
 # Plan — edt-edclock-slint
 
+## Done (v0.2.2)
+
+- Calendar rebuilds when the local date changes; view follows if still on the current month.
+- Local timezone abbreviation under the main time.
+- Taipei / Pune / UTC 12-hour world-clock lines.
+- Tighter vertical spacing above the calendar.
+
 ## Done (v0.2.1)
 
 - Lower-right clipboard square (Windows phrase `iShouldaBoughtAServerTech!` via `arboard`).

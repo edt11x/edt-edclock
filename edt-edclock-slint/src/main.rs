@@ -1,10 +1,12 @@
 slint::include_modules!();
 
-use chrono::{Datelike, Local, Month, Timelike};
+use chrono::{Datelike, Local, Month, Timelike, Utc};
 use edt_edclock_slint::calendar::{self, DayCell};
 use edt_edclock_slint::cli::{self, Action};
 use edt_edclock_slint::clipboard::CLIPBOARD_PHRASE;
 use edt_edclock_slint::disk;
+use edt_edclock_slint::timezone;
+use edt_edclock_slint::worldclock;
 use edt_edclock_slint::{window_title, VERSION};
 use num_traits::FromPrimitive;
 use slint::{ModelRc, SharedString, Timer, TimerMode, VecModel};
@@ -38,9 +40,24 @@ fn generate_calendar_days(year: i32, month: u32) -> Vec<CalendarDay> {
         .collect()
 }
 
+fn apply_clock(ui: &AppWindow, now: chrono::DateTime<Local>) {
+    ui.set_time_hour(SharedString::from(now.format("%H").to_string()));
+    ui.set_time_min(SharedString::from(now.format("%M").to_string()));
+    ui.set_time_sec(SharedString::from(now.format("%S").to_string()));
+    ui.set_timezone_text(SharedString::from(timezone::local_abbrev()));
+    let utc = now.with_timezone(&Utc);
+    ui.set_taipei_text(SharedString::from(worldclock::taipei_line(utc)));
+    ui.set_pune_text(SharedString::from(worldclock::pune_line(utc)));
+    ui.set_utc_time_text(SharedString::from(worldclock::utc_line(utc)));
+    ui.set_date_text(SharedString::from(
+        now.format("%A, %b %d %Y").to_string(),
+    ));
+}
+
 fn run_ui() -> Result<(), slint::PlatformError> {
     let ui = AppWindow::new()?;
     ui.set_app_title(SharedString::from(window_title()));
+    apply_clock(&ui, Local::now());
     let ui_handle = ui.as_weak();
 
     // Shared view date. i32/u32 are Copy; capturing them in several
@@ -48,6 +65,7 @@ fn run_ui() -> Result<(), slint::PlatformError> {
     let now = Local::now();
     let view_year = Rc::new(Cell::new(now.year()));
     let view_month = Rc::new(Cell::new(now.month()));
+    let last_today = Rc::new(Cell::new(now.date_naive()));
 
     let update_calendar = {
         let ui_handle = ui_handle.clone();
@@ -110,18 +128,31 @@ fn run_ui() -> Result<(), slint::PlatformError> {
     let timer = Timer::default();
     {
         let ui_handle = ui_handle.clone();
+        let update_calendar = update_calendar.clone();
+        let view_year = view_year.clone();
+        let view_month = view_month.clone();
+        let last_today = last_today.clone();
         timer.start(
             TimerMode::Repeated,
             std::time::Duration::from_secs(1),
             move || {
                 if let Some(ui) = ui_handle.upgrade() {
                     let now = Local::now();
-                    ui.set_time_hour(SharedString::from(now.format("%H").to_string()));
-                    ui.set_time_min(SharedString::from(now.format("%M").to_string()));
-                    ui.set_time_sec(SharedString::from(now.format("%S").to_string()));
-                    ui.set_date_text(SharedString::from(
-                        now.format("%A, %b %d %Y").to_string(),
-                    ));
+                    apply_clock(&ui, now);
+                    let today = now.date_naive();
+                    let previous = last_today.get();
+                    if today != previous {
+                        last_today.set(today);
+                        let (year, month) = calendar::view_after_date_change(
+                            view_year.get(),
+                            view_month.get(),
+                            previous,
+                            today,
+                        );
+                        view_year.set(year);
+                        view_month.set(month);
+                        update_calendar(year, month);
+                    }
                     if now.second() == 0 || ui.get_disk_usage().contains("Checking") {
                         ui.set_disk_usage(SharedString::from(get_disk_usage()));
                     }

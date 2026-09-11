@@ -81,6 +81,22 @@ pub fn calendar_cells(year: i32, month: u32, today: NaiveDate) -> Vec<DayCell> {
     days
 }
 
+/// After local midnight, keep following "today" if the user is still
+/// looking at the month that *was* current. Leave a navigated-away view
+/// alone.
+pub fn view_after_date_change(
+    view_year: i32,
+    view_month: u32,
+    previous_today: NaiveDate,
+    new_today: NaiveDate,
+) -> (i32, u32) {
+    if view_year == previous_today.year() && view_month == previous_today.month() {
+        (new_today.year(), new_today.month())
+    } else {
+        (view_year, view_month)
+    }
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -138,5 +154,57 @@ mod tests {
             assert!(!c.is_weekend);
             assert!(c.day >= 1);
         }
+    }
+
+    #[test]
+    fn date_change_moves_today_highlight() {
+        let yesterday = NaiveDate::from_ymd_opt(2026, 3, 10).unwrap();
+        let today = NaiveDate::from_ymd_opt(2026, 3, 11).unwrap();
+        let before = calendar_cells(2026, 3, yesterday);
+        let after = calendar_cells(2026, 3, today);
+        let today_before: Vec<_> = before.iter().filter(|c| c.is_today).collect();
+        let today_after: Vec<_> = after.iter().filter(|c| c.is_today).collect();
+        assert_eq!(today_before.len(), 1);
+        assert_eq!(today_before[0].day, 10);
+        assert_eq!(today_after.len(), 1);
+        assert_eq!(today_after[0].day, 11);
+    }
+
+    #[test]
+    fn view_follows_today_when_still_on_current_month() {
+        let previous = NaiveDate::from_ymd_opt(2026, 1, 31).unwrap();
+        let next = NaiveDate::from_ymd_opt(2026, 2, 1).unwrap();
+        assert_eq!(
+            view_after_date_change(2026, 1, previous, next),
+            (2026, 2)
+        );
+        assert_eq!(
+            view_after_date_change(2026, 1, previous, NaiveDate::from_ymd_opt(2026, 1, 15).unwrap()),
+            (2026, 1)
+        );
+    }
+
+    #[test]
+    fn view_stays_put_when_user_navigated_away() {
+        let previous = NaiveDate::from_ymd_opt(2026, 1, 31).unwrap();
+        let next = NaiveDate::from_ymd_opt(2026, 2, 1).unwrap();
+        assert_eq!(
+            view_after_date_change(2025, 12, previous, next),
+            (2025, 12)
+        );
+        assert_eq!(
+            view_after_date_change(2026, 3, previous, next),
+            (2026, 3)
+        );
+    }
+
+    #[test]
+    fn view_follows_today_across_year_boundary() {
+        let previous = NaiveDate::from_ymd_opt(2026, 12, 31).unwrap();
+        let next = NaiveDate::from_ymd_opt(2027, 1, 1).unwrap();
+        assert_eq!(
+            view_after_date_change(2026, 12, previous, next),
+            (2027, 1)
+        );
     }
 }

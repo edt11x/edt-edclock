@@ -3,8 +3,9 @@
 A native Linux clock and calendar application built with Rust and the Slint UI framework.
 
 ## Features
-- Digital clock (HH:MM:SS).
-- Full interactive calendar with month/year navigation.
+- Digital clock (HH:MM:SS) with the local timezone abbreviation (e.g. EDT).
+- Taipei, Pune, and UTC times under the main clock.
+- Full interactive calendar with month/year navigation; the “today” highlight follows midnight.
 - Disk usage indicator.
 - Lower-right grey square copies a preset phrase to the clipboard (same as the Windows app).
 - Ships as a standalone binary plus a few desktop libraries (fontconfig, Wayland/X11, OpenGL).
@@ -68,7 +69,7 @@ edt-edclock-slint
 edt-edclock-slint --version
 edt-edclock-slint --help
 ```
-The window title includes the crate version (`edt-edclock (Slint) v0.2.1`).
+The window title includes the crate version (`edt-edclock (Slint) v0.2.2`).
 
 ## Tests
 ```bash

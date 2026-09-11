@@ -24,6 +24,15 @@ component CopyPhraseDot inherits Rectangle {
     }
 }
 
+component ClockMetaLine inherits Text {
+    font-size: 12px;
+    font-weight: 600;
+    height: 14px;
+    vertical-alignment: center;
+    horizontal-alignment: center;
+    vertical-stretch: 0;
+}
+
 component NavButton inherits Rectangle {
     in property <string> text;
     callback clicked <=> touch.clicked;
@@ -49,12 +58,16 @@ export component AppWindow inherits Window {
     in property <string> app-title: "edt-edclock (Slint)";
     title: app-title;
     min-width: 280px;
-    min-height: 300px;
+    min-height: 348px;
     background: @linear-gradient(180deg, #1e1e2e 0%, #181825 100%);
 
     in property <string> time_hour: "00";
     in property <string> time_min: "00";
     in property <string> time_sec: "00";
+    in property <string> timezone_text: "";
+    in property <string> taipei_text: "";
+    in property <string> pune_text: "";
+    in property <string> utc_time_text: "";
     in property <string> date_text: "Monday, Jan 01 2026";
     in property <string> month_year: "January 2026";
     in property <[CalendarDay]> calendar_days;
@@ -76,50 +89,79 @@ export component AppWindow inherits Window {
         spacing: 2px;
 
         // Clock & Date Section
-        VerticalBox {
+        VerticalLayout {
             padding: 0;
-            spacing: 0;
-            HorizontalBox {
+            spacing: 0px;
+            vertical-stretch: 0;
+
+            HorizontalLayout {
                 padding: 0;
                 alignment: center;
                 spacing: 0;
+                height: 40px;
+                vertical-stretch: 0;
                 Text {
                     text: time_hour;
                     font-size: 40px;
                     font-weight: 700;
                     color: #2dd4bf;
+                    vertical-alignment: center;
                 }
                 Text {
                     text: ":";
                     font-size: 40px;
                     font-weight: 700;
                     color: rgba(255, 255, 255, 0.25);
+                    vertical-alignment: center;
                 }
                 Text {
                     text: time_min;
                     font-size: 40px;
                     font-weight: 700;
                     color: #2dd4bf;
+                    vertical-alignment: center;
                 }
                 Text {
                     text: ":";
                     font-size: 40px;
                     font-weight: 700;
                     color: rgba(255, 255, 255, 0.25);
+                    vertical-alignment: center;
                 }
                 Text {
                     text: time_sec;
                     font-size: 40px;
                     font-weight: 700;
                     color: #2dd4bf;
+                    vertical-alignment: center;
                 }
+            }
+
+            ClockMetaLine {
+                text: timezone_text;
+                color: #ffffff;
+            }
+            ClockMetaLine {
+                text: taipei_text;
+                color: #2dd4bf;
+            }
+            ClockMetaLine {
+                text: pune_text;
+                color: #2dd4bf;
+            }
+            ClockMetaLine {
+                text: utc_time_text;
+                color: #2dd4bf;
             }
 
             Text {
                 text: date_text;
                 font-size: 13px;
                 color: #f472b6;
+                height: 15px;
+                vertical-alignment: center;
                 horizontal-alignment: center;
+                vertical-stretch: 0;
             }
         }
 

@@ -1,6 +1,6 @@
 # Session notes — edt-edclock-slint
 
-Prompts and answers through **v0.2.1**, so this tree can be resumed later.
+Prompts and answers through **v0.2.2**, so this tree can be resumed later.
 
 ## Prompt 1 — packaging and Ubuntu rustc
 
@@ -42,9 +42,42 @@ Prompts and answers through **v0.2.1**, so this tree can be resumed later.
 
 **Done:** This landing. `package-lock.json` left unstaged again (unrelated npm lockfile).
 
+## Prompt 5 — calendar does not update when the date changes
+
+**User:** When the date changes, the calendar does not update.
+
+**Done:** The 1-second timer compares local dates. On rollover it rebuilds the 42-cell grid so `is_today` moves. If the user is still viewing the month that *was* current, `view_after_date_change` follows into the new month; a navigated-away view is left alone.
+
+## Prompt 6 — local timezone under the main time
+
+**User:** Just after the top main time, in smaller white letters, show the local timezone such as EDT.
+
+**Done:** `timezone::local_abbrev` uses libc `strftime("%Z")` (chrono `%Z` only prints an offset). White 12px label. Matches `date +%Z`.
+
+## Prompt 7 — Taipei / Pune / UTC lines
+
+**User:** Under the main time, smaller font, same cyan as the clock: Taipei (e.g. `TAIPEI 4:43 AM CST`), then Pune India, then UTC.
+
+**Done:** `worldclock.rs` formats 12-hour lines. Taipei UTC+8 CST, Pune UTC+5:30 IST, UTC. Neither Taipei nor India observes DST. Tests lock the example format.
+
+## Prompt 8 — tighter, then slightly looser, spacing above the calendar
+
+**User:** Reduce vertical spacing of all lines above the calendar. Then make it just a little looser.
+
+**Done:** Clock stack uses `VerticalLayout` with capped line heights (`ClockMetaLine` 14px, date 15px, main time 40px) and `spacing: 0`. Window `min-height` 348px (was 364 with default font leading, 332 when overlapped).
+
+## Prompt 9 — run the app; commit workflow; build and install
+
+**User:** Run the app. Then run the commit workflow and the build-and-install workflow.
+
+**Done:** This landing (v0.2.2). Preview launched from `target/debug`. Fedora install is `./install.sh` (user `~/.local`). No separate Grok “build-and-install” skill; that is this project's installer.
+
+**Unrelated / left unstaged:** root `package-lock.json` again.
+
 ## Resume hints
 
 - App crate: `edt-edclock-slint/` (lib + binary).
 - Tests: `cd edt-edclock-slint && cargo test`
 - Deb: `./build-deb.sh` (rebuild after a version bump).
+- Fedora install: `./install.sh`
 - Do not use Ubuntu `apt install rustc` to compile; use `./setup.sh` / rustup.

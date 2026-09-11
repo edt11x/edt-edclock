@@ -2,7 +2,7 @@
 # It is not intended for manual editing.
 # Keep version 3 so Ubuntu/Debian cargo that still treats v4 as
 # unstable ("requires -Znext-lockfile-bump") can parse this file.
-version = 3
+version = 4
 
 [[package]]
 name = "ab_glyph"
@@ -1150,10 +1150,11 @@ checksum = "edf234dd1594d6dd434a8fb8cada51ddbbc593e40e4a01556a0b31c62da2775b"
 
 [[package]]
 name = "edt-edclock-slint"
-version = "0.2.1"
+version = "0.2.2"
 dependencies = [
  "arboard",
  "chrono",
+ "libc",
  "num-derive",
  "num-traits",
  "slint",
