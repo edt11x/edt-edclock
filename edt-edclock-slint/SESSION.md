@@ -81,3 +81,21 @@ Prompts and answers through **v0.2.2**, so this tree can be resumed later.
 - Deb: `./build-deb.sh` (rebuild after a version bump).
 - Fedora install: `./install.sh`
 - Do not use Ubuntu `apt install rustc` to compile; use `./setup.sh` / rustup.
+
+## Prompt 10 — full rebuild, install, test; build and commit release packages
+
+**User:** In `edt-edclock-slint`, do a full rebuild and install and test it. Then: make sure the release packages are built and committed.
+
+**Done (Dec 17, 2026, no source changes):**
+- `cargo clean`, `cargo build --release`, `./install.sh` (user install). Installed `~/.local/bin/edt-edclock-slint` 0.2.2 matches the fresh build (same SHA-256).
+- `cargo test`: 26 passed.
+- `./build-deb.sh` produced `dist/edt-edclock-slint_0.2.2_amd64.deb` (5,964,880 bytes).
+- `dist/` is gitignored and no `.deb` was tracked before, so the package was added with `git add -f` and committed as `4d2c69e`. The old `dist/edt-edclock-slint_0.1.0_amd64.deb` was left untracked.
+
+**Known issue:** this Fedora build needs glibc 2.43 (`Depends: libc6 (>= 2.43)`), so the `.deb` likely will not install on Ubuntu 24.04 (glibc 2.39) or Debian 13 (2.41), despite the script's "Ubuntu 24.04+" note.
+
+## Prompt 11 — commit workflow and push
+
+**User:** Run the commit workflow and push it.
+
+**Done:** This landing. Version stays **0.2.2**: no source changes since v0.2.2, and a bump would make the committed 0.2.2 `.deb` stale. Root `package-lock.json` left unstaged again (unrelated npm lockfile; still an open TODO).

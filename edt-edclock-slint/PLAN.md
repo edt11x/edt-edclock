@@ -25,3 +25,12 @@
 - `cargo clippy` / `rustfmt` once those components are installed (not on this Fedora rustc package).
 - Event markers on calendar days (called out in MEMORY.md).
 - Confirm `package-lock.json` at the repo root (Electron app) separately; it was not part of this landing.
+
+## Done (Dec 17, 2026, still v0.2.2)
+
+- Clean release rebuild, `./install.sh`, 26 tests passed.
+- Built `dist/edt-edclock-slint_0.2.2_amd64.deb` and committed it with `git add -f` (dist/ is gitignored).
+
+## Next (added)
+
+- The 0.2.2 `.deb` built on this Fedora needs glibc 2.43; build on an older distro if Ubuntu 24.04 / Debian 13 support is needed.
